@@ -1,19 +1,70 @@
 # Filtrage par user
 ajouter annotation sur l'entité  
-` * @SecurityFilter(user_id_filter={"id"})`  
+```
+...
+ * @SecurityFilter(user_id_filter={"id"})
+...
+class User implements UserInterface, PasswordAuthenticatedUserInterface
+{
+    /**
+     * @ORM\Id
+     * @ORM\GeneratedValue
+     * @ORM\Column(type="integer")
+     */
+    private $id;
+...
+
+```
 ou  
-` * @SecurityFilter(user_id_filter={"user"})`  
-user_id_filter : liste des attributs de l'entité correspondants à un user
+```
+...
+ * @SecurityFilter(user_id_filter={"user"})`  
+...
+class UserParty
+{
+    /**
+     * @ORM\ManyToOne(targetEntity=User::class, inversedBy="userParties")
+     * @ORM\JoinColumn(nullable=false)
+     */
+    private $user;
+...
+```  
+**user_id_filter**: liste des attributs de l'entité correspondants à un user
 # Filtrage par party
-ajouter anotation sur l'entité  
-` * @SecurityFilter(party_id_filter={"id":{"filters":{SecurityFilter::PARTY, SecurityFilter::PARTNER}}})`  
-party_id_filter : tableau des attributs party  
-"id" nom de l'attribut à filtrer
-"filters" : tableau des options de filtrage  
+ajouter annotation sur l'entité  
+```
+ * @SecurityFilter(party_id_filter={"id":{"filters":{SecurityFilter::PARTY, SecurityFilter::PARTNER}}})
+...
+class Party
+{
+    /**
+     * @ORM\Id
+     * @ORM\GeneratedValue
+     * @ORM\Column(type="integer")
+     */
+    private $id;
+...
+```
+**party_id_filter** : tableau des attributs party  
+**"id"** nom de l'attribut à filtrer  
+**"filters"** : tableau des options de filtrage  
 ou
-` * @SecurityFilter(party_id_filter={"account":{"targetEntity":BankAccount::class}})`  
-avec "account" : l'attribut d'association sur lequel remonter  
-"targetEntity" sa classe d'entité  
+```
+ * @SecurityFilter(party_id_filter={"account":{"targetEntity":BankAccount::class}})
+...
+class BankOperation
+{
+...
+    /**
+     * @ORM\ManyToOne(targetEntity=BankAccount::class, inversedBy="operations")
+     * @ORM\JoinColumn(nullable=false)
+     */
+    #[ApiProperty(fetchEager: true)]
+    private $account;
+...
+```
+avec **"account"** : l'attribut d'association sur lequel remonter  
+**"targetEntity"** sa classe d'entité  
 **attention**: methode récursive
 # code
 ## classe d'annotation
