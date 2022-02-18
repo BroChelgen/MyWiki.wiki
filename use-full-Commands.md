@@ -11,6 +11,6 @@ re-build data base, schema, and load fixtures
 ## start server 
 `php bin/console symfony server:start --no-tls`
 ## stopserver 
-`php bin/console symfony server:stop
+`php bin/console symfony server:stop`
 
 # test
